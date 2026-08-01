@@ -2,16 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
-## v1.1.2 - 2026-05-31
+## v1.1.2 - 2026-08-01
+
+### Added
+
+- Added a `.env.example` template with the minimum runtime variables required to bootstrap a new local environment.
 
 ### Changed
 
 - Moved the outbound email subject and body from source code into the `EMAIL_SUBJECT` and `EMAIL_BODY` environment variables.
-- Updated the README and operations guide to document the new runtime configuration.
+- Reworked the local README quickstart to separate environment setup, token generation, API startup, and optional webhook tunnelling.
+- Updated the operations guide to clarify local container startup from `.env` without requiring Ngrok just to boot the service.
 
 ### Fixed
 
 - Converted escaped `\n` sequences from `EMAIL_BODY` into real line breaks before sending the message through Microsoft Graph.
+- Updated the Microsoft authentication flow to respect `MICROSOFT_TENANT_ID` when building the MSAL authority for both email sending and refresh-token generation.
 
 ## v1.1.1 - 2026-05-31
 
