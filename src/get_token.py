@@ -14,8 +14,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-GRAPH_AUTHORITY = "https://login.microsoftonline.com/consumers"
 GRAPH_SCOPES = ["Mail.Send"]
+
+
+def get_graph_authority() -> str:
+    """Build the Microsoft authority URL from runtime configuration."""
+    tenant_id = os.getenv("MICROSOFT_TENANT_ID", "consumers")
+    return f"https://login.microsoftonline.com/{tenant_id}"
 
 
 def build_public_client() -> msal.PublicClientApplication:
@@ -35,8 +40,8 @@ def build_public_client() -> msal.PublicClientApplication:
     if not client_id:
         raise ValueError("The MICROSOFT_CLIENT_ID environment variable is not set.")
 
-    # Personal Outlook accounts authenticate against the ``consumers`` tenant.
-    return msal.PublicClientApplication(client_id, authority=GRAPH_AUTHORITY)
+    # Personal Outlook accounts authenticate against ``consumers`` by default.
+    return msal.PublicClientApplication(client_id, authority=get_graph_authority())
 
 
 def start_device_flow(app: msal.PublicClientApplication) -> dict[str, Any]:
