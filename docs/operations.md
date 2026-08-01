@@ -5,6 +5,8 @@ This manual covers container management, production cloud provisioning, and cont
 ## 1. Local Containerization (Testing the Docker Package)
 Before shipping versions to production, you can test the application inside a localized container to simulate cloud behavior.
 
+Prerequisite: create a local `.env` file first. The repository includes `.env.example` as the starting template.
+
 ### Step A: Building the Image
 Run the build command at the application root level to process the Dockerfile ruleset:
 ```bash
@@ -17,6 +19,8 @@ Boot the container while securely injecting your local `.env` configurations:
 docker run --rm -p 8080:8080 --env-file .env mail-bot-app
 ```
 Confirm the console states reflect stable instances initialized on port 8080. You can re-route your Ngrok tunnel to point to port 8080 to test the container end-to-end.
+
+Important: the container can start locally without Ngrok. A tunnel is only required if you want Telegram's webhook to reach your machine from the internet.
 
 ## 2. Infrastructure Setup (GCP Initial Provisioning)
 Execute this sequence when preparing a brand new environment or setting up a clean GCP project from scratch.
