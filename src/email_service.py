@@ -16,8 +16,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-GRAPH_AUTHORITY = "https://login.microsoftonline.com/consumers"
 GRAPH_SEND_MAIL_URL = "https://graph.microsoft.com/v1.0/me/sendMail"
+
+
+def get_graph_authority() -> str:
+    """Build the Microsoft authority URL from runtime configuration."""
+    tenant_id = os.getenv("MICROSOFT_TENANT_ID", "consumers")
+    return f"https://login.microsoftonline.com/{tenant_id}"
 
 
 async def get_graph_access_token() -> str:
@@ -46,8 +51,8 @@ async def get_graph_access_token() -> str:
     if not refresh_token:
         raise ValueError("The MICROSOFT_REFRESH_TOKEN environment variable is not set.")
     
-    # MSAL knows how to talk to Microsoft's consumer tenant and perform the refresh-token exchange expected by personal Outlook accounts.
-    app = msal.PublicClientApplication(client_id=client_id, authority=GRAPH_AUTHORITY)
+    # MSAL knows how to perform the refresh-token exchange for the configured tenant.
+    app = msal.PublicClientApplication(client_id=client_id, authority=get_graph_authority())
 
     # Only ``Mail.Send`` is requested because this service never reads mailbox contents; it only needs permission to send a prepared message.
     result = app.acquire_token_by_refresh_token(refresh_token, scopes=["Mail.Send"])
